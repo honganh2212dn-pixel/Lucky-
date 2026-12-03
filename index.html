@@ -19,7 +19,7 @@
 </div></main></div>
 <div class="modal" id="customerModal"><div class="dialog"><div class="dialog-head"><h3 id="customerModalTitle">Thêm khách hàng</h3><button class="close" onclick="closeCustomer()">×</button></div><div class="form-grid"><input type="hidden" id="cId"><div class="field"><label>Họ và tên *</label><input id="cName" placeholder="Tên khách hàng"></div><div class="field"><label>Số điện thoại</label><input id="cPhone" inputmode="tel" placeholder="09xxxxxxxx"></div><div class="field"><label>Ngày sinh</label><input type="date" id="cDob"></div><div class="field"><label>Giới tính</label><select id="cGender"><option value="">Chưa chọn</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></div><div class="field"><label>Chiều cao (cm)</label><input type="number" id="cHeight" placeholder="Ví dụ: 160"></div><div class="field"><label>Mục tiêu cân nặng (kg)</label><input type="number" step="0.1" id="cGoal"></div><div class="field full"><label>Ghi chú tư vấn</label><textarea id="cNotes" placeholder="Mục tiêu, thói quen, lưu ý..."></textarea></div><div class="field full"><button class="btn" onclick="saveCustomer()">Lưu hồ sơ</button></div></div></div></div>
 <div class="modal" id="detailModal"><div class="dialog"><div class="dialog-head"><h3 id="detailTitle">Hồ sơ khách hàng</h3><button class="close" onclick="closeDetail()">×</button></div><div id="detailBody"></div></div></div><div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js?v=4" onerror="this.onerror=null;this.src='https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js?v=4'"></script>
 <script>
 const KEY='luckyBienDataV1';let db=load();function load(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],measurements:[]}}catch(e){return{customers:[],measurements:[]}}}function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));refreshAll()}catch(e){toast('Bộ nhớ thiết bị đã đầy. Hãy sao lưu và giảm/xóa ảnh cũ.');throw e}}function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(v,d=1){return v==null||v===''?'—':Number(v).toLocaleString('vi-VN',{maximumFractionDigits:d})}function dateFmt(s){if(!s)return '—';return new Date(s).toLocaleDateString('vi-VN')}function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2400)}function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('topTitle').textContent=({dashboard:'Tổng quan',customers:'Khách hàng',measure:'Thêm lần cân',analysis:'Phân tích',report:'Báo cáo'})[p];document.getElementById('sidebar').classList.remove('show');if(p==='measure')fillCustomerSelect('mCustomer');if(p==='analysis')fillCustomerSelect('aCustomer');if(p==='report')fillCustomerSelect('rCustomer');if(p==='analysis')renderAnalysis();if(p==='report')renderReport()}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('show');
 function openCustomer(c){c=c||{};document.getElementById('customerModalTitle').textContent=c.id?'Sửa hồ sơ':'Thêm khách hàng';for(let [id,v] of Object.entries({cId:c.id||'',cName:c.name||'',cPhone:c.phone||'',cDob:c.dob||'',cGender:c.gender||'',cHeight:c.height||'',cGoal:c.goal||'',cNotes:c.notes||''}))document.getElementById(id).value=v;document.getElementById('customerModal').classList.add('open')}function closeCustomer(){document.getElementById('customerModal').classList.remove('open')}function saveCustomer(){let name=document.getElementById('cName').value.trim();if(!name){toast('Vui lòng nhập họ tên');return}let id=document.getElementById('cId').value;let obj={id:id||uid(),name,phone:cPhone.value.trim(),dob:cDob.value,gender:cGender.value,height:num(cHeight.value),goal:num(cGoal.value),notes:cNotes.value.trim(),updated:new Date().toISOString()};if(id)db.customers=db.customers.map(x=>x.id===id?obj:x);else db.customers.unshift(obj);closeCustomer();persist();toast('Đã lưu hồ sơ khách hàng')}function num(v){return v===''||v==null?null:Number(v)}function delCustomer(id){if(!confirm('Xóa khách hàng và toàn bộ lịch sử cân của hồ sơ này?'))return;db.customers=db.customers.filter(x=>x.id!==id);db.measurements=db.measurements.filter(x=>x.customerId!==id);persist();toast('Đã xóa hồ sơ')}
@@ -28,17 +28,36 @@ function measurements(id){return db.measurements.filter(m=>m.customerId===id).so
  function readImageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Không đọc được tệp ảnh. Hãy chọn lại ảnh trong thư viện.'));r.readAsDataURL(file)})}
  async function previewScaleImage(){const f=document.getElementById('mImage').files[0],preview=document.getElementById('scalePreview'),status=document.getElementById('ocrStatus');if(!f){preview.removeAttribute('src');preview.style.display='none';return}if(!f.type.startsWith('image/')){status.textContent='Tệp đã chọn không phải ảnh.';preview.style.display='none';return}try{const data=await readImageData(f);preview.onload=()=>{preview.style.display='block'};preview.onerror=()=>{preview.style.display='none';status.textContent='Không hiển thị được ảnh. Hãy thử JPG hoặc PNG.'};preview.src=data;status.textContent=`Đã chọn ảnh (${(f.size/1024).toFixed(0)} KB). Bấm “Đọc chỉ số từ ảnh”.`}catch(e){preview.style.display='none';status.textContent=e.message}}
  let luckyOcrWorker=null;
+ function ocrErrorText(err){
+  if(err==null)return 'Trình duyệt không trả về chi tiết lỗi. Có thể worker bị chặn hoặc không tải được tài nguyên OCR.';
+  if(typeof err==='string')return err;
+  if(err.message)return err.message;
+  try{return JSON.stringify(err)}catch(_){return String(err)}
+ }
  async function getLuckyOcrWorker(status){
-  if(!window.Tesseract||!Tesseract.createWorker)throw new Error('Không tải được thư viện OCR. Mở website bằng Chrome có Internet rồi thử lại.');
+  if(!window.Tesseract||typeof window.Tesseract.createWorker!=='function')throw new Error('Không tải được thư viện Tesseract.js. Kiểm tra Internet hoặc quyền truy cập CDN.');
   if(luckyOcrWorker)return luckyOcrWorker;
-  status.textContent='Đang tải bộ nhận dạng OCR lần đầu…';
-  luckyOcrWorker=await Tesseract.createWorker('eng',1,{
-   workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
-   corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
-   langPath:'https://tessdata.projectnaptha.com/4.0.0',
-   logger:m=>{if(m.status==='loading tesseract core')status.textContent='Đang tải lõi OCR…';else if(m.status==='loading language traineddata')status.textContent='Đang tải dữ liệu tiếng Anh…';else if(m.status==='recognizing text')status.textContent='Đang nhận dạng: '+Math.round((m.progress||0)*100)+'%'}
-  });
-  return luckyOcrWorker;
+  const endpoints=[
+   {worker:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',core:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',lang:'https://tessdata.projectnaptha.com/4.0.0'},
+   {worker:'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',core:'https://unpkg.com/tesseract.js-core@5.1.1',lang:'https://tessdata.projectnaptha.com/4.0.0'}
+  ];
+  let errors=[];
+  for(const ep of endpoints){
+   try{
+    status.textContent='Đang khởi tạo OCR…';
+    luckyOcrWorker=await window.Tesseract.createWorker('eng',1,{
+     workerPath:ep.worker,corePath:ep.core,langPath:ep.lang,
+     workerBlobURL:false,logger:m=>{
+      if(!m)return;
+      if(m.status==='loading tesseract core')status.textContent='Đang tải lõi OCR…';
+      else if(m.status==='loading language traineddata')status.textContent='Đang tải dữ liệu nhận dạng…';
+      else if(m.status==='recognizing text')status.textContent='Đang nhận dạng: '+Math.round((m.progress||0)*100)+'%';
+     }
+    });
+    return luckyOcrWorker;
+   }catch(err){errors.push(ocrErrorText(err));luckyOcrWorker=null;}
+  }
+  throw new Error('Không khởi tạo được OCR từ các máy chủ. '+errors.join(' | ').slice(0,500));
  }
  async function readScaleImage(){
   const f=document.getElementById('mImage').files[0],status=document.getElementById('ocrStatus'),preview=document.getElementById('scalePreview');
@@ -66,7 +85,7 @@ function measurements(id){return db.measurements.filter(m=>m.customerId===id).so
    ];let found=0;for(const [id,re] of rules){const match=clean.match(re),field=document.getElementById(id);if(match&&field&&!field.value){field.value=match[1].replace(',','.');found++}}
    if(clean&&!document.getElementById('mNotes').value)document.getElementById('mNotes').value='OCR trích xuất (cần đối chiếu ảnh gốc): '+clean.slice(0,650);
    status.textContent=found?`Đã nhận dạng sơ bộ ${found} chỉ số. Hãy kiểm tra lại từng ô.`:'OCR đã chạy nhưng chưa khớp nhãn trên mẫu ảnh. Vui lòng nhập tay; ảnh vẫn được giữ.';toast(found?'Đã đọc ảnh, hãy kiểm tra số liệu':'OCR chưa khớp mẫu ảnh');
-  }catch(e){console.error('LUCKY BIEN OCR:',e);luckyOcrWorker=null;const msg=e?.message||String(e);status.textContent='OCR thất bại: '+msg.slice(0,220);toast('OCR thất bại. Xem thông báo bên dưới nút đọc ảnh.')}
+  }catch(e){console.error('LUCKY BIEN OCR:',e);luckyOcrWorker=null;const msg=ocrErrorText(e);status.textContent='OCR thất bại: '+msg.slice(0,320);toast('OCR thất bại. Xem thông báo bên dưới nút đọc ảnh.')}
  }
 async function saveMeasurement(){let customerId=mCustomer.value;if(!customerId){toast('Hãy chọn khách hàng');return}let f=mImage.files[0],image=null;if(f){if(f.size>2*1024*1024){toast('Ảnh tối đa 2MB để lưu trên thiết bị');return}image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,1200/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*scale);cv.height=Math.round(im.height*scale);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',0.78))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}let m={id:uid(),customerId,device:mDevice.value,date:mDate.value?new Date(mDate.value).toISOString():new Date().toISOString(),weight:num(mWeight.value),bmi:num(mBmi.value),fat:num(mFat.value),fatKg:num(mFatKg.value),muscle:num(mMuscle.value),lean:num(mLean.value),water:num(mWater.value),visceral:num(mVisceral.value),bmr:num(mBmr.value),bone:num(mBone.value),protein:num(mProtein.value),subfat:num(mSubfat.value),notes:mNotes.value.trim(),image};if(Object.values(m).filter(v=>typeof v==='number').length===0){toast('Nhập ít nhất một chỉ số');return}db.measurements.push(m);['mWeight','mBmi','mFat','mFatKg','mMuscle','mLean','mWater','mVisceral','mBmr','mBone','mProtein','mSubfat','mNotes','mImage'].forEach(id=>document.getElementById(id).value='');persist();toast('Đã lưu lần cân');go('analysis');aCustomer.value=customerId;renderAnalysis()}
 function showDetail(id){let c=db.customers.find(x=>x.id===id),ms=measurements(id);detailTitle.textContent=c.name;detailBody.innerHTML=`<div class="metric-grid"><div class="metric"><small>Chiều cao</small><b>${fmt(c.height)} cm</b></div><div class="metric"><small>Mục tiêu</small><b>${fmt(c.goal)} kg</b></div><div class="metric"><small>Số lần đo</small><b>${ms.length}</b></div></div><p class="muted">${esc(c.phone||'Chưa có số điện thoại')} · ${esc(c.gender||'Chưa chọn giới tính')}</p><div class="actions" style="margin:12px 0"><button class="btn" onclick="closeDetail();go('measure');mCustomer.value='${id}'">＋ Thêm lần cân</button><button class="btn secondary" onclick="closeDetail();openCustomer(db.customers.find(x=>x.id==='${id}'))">Sửa hồ sơ</button></div><h4>Lịch sử cân đo</h4>${ms.length?'<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Nguồn</th><th>Cân nặng</th><th>Mỡ</th><th>Cơ</th></tr></thead><tbody>'+ms.map(m=>`<tr><td>${dateFmt(m.date)}</td><td>${esc(m.device)}</td><td>${fmt(m.weight)} kg</td><td>${fmt(m.fat)}%</td><td>${fmt(m.muscle)} kg</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Chưa có lần cân nào.</p>'}`;detailModal.classList.add('open')}function closeDetail(){detailModal.classList.remove('open')}

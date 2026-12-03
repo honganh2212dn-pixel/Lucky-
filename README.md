@@ -27,3 +27,6 @@ Thư mục `lucky_bien_android` là mã nguồn Android Studio dùng WebView đ�
 - Cache PWA được đổi thành `lucky-bien-v3-ocr`; trang HTML được lấy mới từ máy chủ để tránh giữ bản cũ.
 - Sau khi Railway deploy xong, mở URL Railway bằng Chrome, tải lại trang. Nếu vẫn còn bản cũ: Chrome > Cài đặt trang web > Bộ nhớ > Xóa dữ liệu, sau đó mở lại URL.
 - Lần đầu OCR có thể mất một lúc để tải dữ liệu. OCR chỉ điền sơ bộ, cần đối chiếu với ảnh trước khi lưu. Mẫu Fitdays khác nhau có thể cần tinh chỉnh quy tắc trích xuất.
+
+
+Bản V4: tăng độ ổn định khởi tạo Tesseract.js, thử CDN dự phòng jsDelivr/unpkg, tắt Blob worker để tương thích môi trường hạn chế, và hiển thị chi tiết lỗi thay vì `undefined`.
