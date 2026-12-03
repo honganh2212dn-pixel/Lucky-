@@ -1,24 +1,22 @@
-# LUCKY BIỂN – Android project
+# LUCKY BIỂN – Web App
 
-Ứng dụng quản lý hồ sơ khách hàng và lịch sử đo thành phần cơ thể, thiết kế local-first.
+## Chạy thử
+- Mở `index.html` trên trình duyệt hiện đại.
+- Để cài PWA/offline đầy đủ, tải toàn bộ thư mục lên hosting có HTTPS (ví dụ hosting tĩnh) rồi mở bằng Chrome và chọn **Cài đặt ứng dụng / Add to Home screen**.
 
-## Tính năng hiện có
-- Quản lý hồ sơ khách hàng (tên, điện thoại, ngày sinh, giới tính, chiều cao, ghi chú).
-- Nhiều lần đo cho từng khách hàng.
-- Tanita: nhập tay các chỉ số.
-- Rapido/Fitdays: chọn ảnh báo cáo, thử OCR tiếng Việt/Anh qua Tesseract.js CDN; cần Internet để tải thư viện/ngôn ngữ OCR. Luôn rà soát và xác nhận kết quả trước khi lưu.
-- So sánh lần đo gần nhất với lần trước, xem lịch sử.
-- Báo cáo in / lưu PDF qua hộp thoại in của Android hoặc trình duyệt.
-- Xuất/nhập bản sao lưu JSON.
-- Hồ sơ lưu trong localStorage trên thiết bị, không đồng bộ cloud.
+## Tính năng
+- Quản lý hồ sơ khách hàng: tên, điện thoại, ngày sinh, giới tính, chiều cao, mục tiêu, ghi chú.
+- Ghi nhận nhiều lần cân cho từng khách hàng.
+- Nguồn đo: Rapido/Fitdays từ ảnh, OCR nhận dạng sơ bộ và điền thử chỉ số; người dùng phải đối chiếu ảnh và xác nhận. Tanita nhập thủ công.
+- Lưu dữ liệu trên trình duyệt bằng localStorage; sao lưu/khôi phục JSON.
+- Phân tích thay đổi cân nặng, BMI, mỡ, cơ, nước; biểu đồ tiến trình đơn giản.
+- Báo cáo có thể in hoặc lưu PDF qua trình duyệt.
 
-## Mở và build APK
-1. Mở thư mục này bằng Android Studio (bản hỗ trợ Android Gradle Plugin 8.7.3).
-2. Chờ Gradle Sync, cài Android SDK Platform 35 nếu Android Studio yêu cầu.
-3. Chọn Build > Build Bundle(s) / APK(s) > Build APK(s).
-4. APK debug thường nằm tại `app/build/outputs/apk/debug/app-debug.apk`.
+## Lưu ý quan trọng
+- Dữ liệu chỉ nằm trên trình duyệt/thiết bị đang dùng, không tự đồng bộ giữa thiết bị.
+- Không xóa dữ liệu trang hoặc bộ nhớ trình duyệt nếu chưa sao lưu JSON.
+- Ảnh đính kèm được thu nhỏ trước khi lưu để tiết kiệm bộ nhớ. OCR tải thư viện từ CDN nên cần Internet ở lần đọc ảnh; kết quả nhận dạng có thể sai và bắt buộc kiểm tra lại. Tanita vẫn nhập thủ công.
+- Các chỉ số từ cân phân tích cơ thể là ước tính, không phải chẩn đoán y khoa.
 
-## Lưu ý
-- Trong môi trường tạo tệp lần này không có Android SDK/Gradle cài sẵn, vì vậy chưa thể biên dịch và kiểm thử APK tại đây. Đây là project Android Studio có thể build thành APK.
-- OCR hiện tải Tesseract.js từ CDN và cần Internet ở lần sử dụng. Nhập Tanita thủ công hoạt động ngoại tuyến.
-- Dữ liệu chỉ lưu trên thiết bị. Hãy dùng Xuất dữ liệu để sao lưu định kỳ. Không dùng dữ liệu cân để chẩn đoán bệnh.
+## Bản Android
+Thư mục `lucky_bien_android` là mã nguồn Android Studio dùng WebView để chạy giao diện offline/cục bộ. APK chưa được biên dịch trong môi trường tạo mã này; cần Android Studio + Android SDK để Build APK.
